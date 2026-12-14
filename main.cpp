@@ -19,7 +19,6 @@ int main() {
   const int maxCount = 100;
   const int maxAbsValue = 1000;
   const size_t maxTextLength = 200;
-  const size_t maxKeyLength = 40;
   const int maxAsciiCode = 127;
 
   string partLetter;
@@ -32,24 +31,25 @@ int main() {
     // Part A: convert Latin letters to lower case
     string text;
     string result;
-    unsigned char symbolCode;
+    unsigned char symbol;
+
     if (!getline(cin, text) || text.size() > maxTextLength) {
       cout << "INVALID\n";
       return 1;
     }
 
     for (size_t symbolIndex = 0; symbolIndex < text.size(); ++symbolIndex) {
-      symbolCode = static_cast<unsigned char>(text[symbolIndex]);
-      if (symbolCode > maxAsciiCode) {
+      symbol = text[symbolIndex];
+      if (symbol > maxAsciiCode) {
         cout << "INVALID\n";
         return 1;
       }
     }
 
-    // A new string keeps the source text unchanged
+    // The answer is built in a new string, the source text stays the same
     for (size_t symbolIndex = 0; symbolIndex < text.size(); ++symbolIndex) {
-      symbolCode = static_cast<unsigned char>(text[symbolIndex]);
-      result += static_cast<char>(tolower(symbolCode));
+      symbol = text[symbolIndex];
+      result += (char)tolower(symbol);
     }
 
     if (result.empty()) {
@@ -62,6 +62,8 @@ int main() {
     int count;
     int value;
     vector<int> values;
+    vector<int> reversedValues;
+
     if (!(cin >> count) || count < 0 || count > maxCount) {
       cout << "INVALID\n";
       return 1;
@@ -76,16 +78,19 @@ int main() {
       values.push_back(value);
     }
 
-    if (values.empty()) {
+    for (int valueIndex = count - 1; valueIndex >= 0; --valueIndex) {
+      reversedValues.push_back(values[valueIndex]);
+    }
+
+    if (reversedValues.empty()) {
       cout << "EMPTY\n";
     } else {
-      // The index is shifted by one: size_t cannot go below 0
-      for (size_t valueIndex = values.size(); valueIndex > 0; --valueIndex) {
-        if (valueIndex < values.size()) {
+      for (size_t valueIndex = 0; valueIndex < reversedValues.size(); ++valueIndex) {
+        if (valueIndex > 0) {
           cout << " ";
         }
 
-        cout << values[valueIndex - 1];
+        cout << reversedValues[valueIndex];
       }
 
       cout << "\n";
@@ -95,52 +100,42 @@ int main() {
     int count;
     string key;
     int value;
-    bool isValueValid;
-    bool isKeyLengthValid;
+    string queryKey;
+    int increment;
     map<string, int> values;
-    map<string, int>::iterator entryIterator;
+    map<string, int>::iterator valueIterator;
+
     if (!(cin >> count) || count < 0 || count > maxCount) {
       cout << "INVALID\n";
       return 1;
     }
 
-    // The pairs and then the query: count + 1 keys with numbers
-    for (int pairIndex = 0; pairIndex <= count; ++pairIndex) {
-      if (!(cin >> key >> value)) {
+    for (int pairIndex = 0; pairIndex < count; ++pairIndex) {
+      if (!(cin >> key >> value) || value < -maxAbsValue || value > maxAbsValue) {
         cout << "INVALID\n";
         return 1;
       }
 
-      isValueValid = value >= -maxAbsValue && value <= maxAbsValue;
-      isKeyLengthValid = key.size() <= maxKeyLength;
-      if (!isValueValid || !isKeyLengthValid) {
-        cout << "INVALID\n";
-        return 1;
-      }
-
-      for (size_t symbolIndex = 0; symbolIndex < key.size(); ++symbolIndex) {
-        if (static_cast<unsigned char>(key[symbolIndex]) > maxAsciiCode) {
-          cout << "INVALID\n";
-          return 1;
-        }
-      }
-
-      if (pairIndex < count) {
-        // A repeated key keeps the last value
-        values[key] = value;
-      } else {
-        // A missing key starts from 0
-        values[key] += value;
-      }
+      // A repeated key keeps the last value
+      values[key] = value;
     }
 
-    if (values.empty()) {
-      cout << "EMPTY\n";
-    } else {
-      // A map has no indexes, so it is walked with an iterator in key order
-      for (entryIterator = values.begin(); entryIterator != values.end(); ++entryIterator) {
-        cout << entryIterator->first << " " << entryIterator->second << "\n";
-      }
+    if (!(cin >> queryKey >> increment)) {
+      cout << "INVALID\n";
+      return 1;
+    }
+
+    if (increment < -maxAbsValue || increment > maxAbsValue) {
+      cout << "INVALID\n";
+      return 1;
+    }
+
+    // Operator [] adds a missing key with the value 0
+    values[queryKey] += increment;
+
+    // A map has no indexes, so it is walked with an iterator in key order
+    for (valueIterator = values.begin(); valueIterator != values.end(); ++valueIterator) {
+      cout << valueIterator->first << " " << valueIterator->second << "\n";
     }
   } else if (partLetter == "D") {
     // Part D: names of the owners of broken addresses
@@ -148,14 +143,18 @@ int main() {
     string name;
     string email;
     string field;
+    unsigned char symbol;
     vector<map<string, string>> records;
-    vector<string> fields;
+    map<string, string> record;
+    map<string, string>::iterator fieldIterator;
     vector<string> result;
     bool isValid;
-    bool isEmailValid;
     bool hasSpace;
+    bool isEmailValid;
+    bool hasTextAroundAtSign;
     int atSignCount;
     size_t atSignPosition;
+
     if (!(cin >> count) || count < 0 || count > maxCount) {
       cout << "INVALID\n";
       return 1;
@@ -171,20 +170,21 @@ int main() {
       records.push_back({{"name", name}, {"email", email}});
     }
 
-    // Every record is checked first, so INVALID never follows a partial answer
+    // All fields are checked before any name is printed
     isValid = true;
-    for (size_t recordIndex = 0; recordIndex < records.size() && isValid; ++recordIndex) {
-      fields = {records[recordIndex].at("name"), records[recordIndex].at("email")};
-      for (size_t fieldIndex = 0; fieldIndex < fields.size() && isValid; ++fieldIndex) {
-        field = fields[fieldIndex];
+    for (size_t recordIndex = 0; recordIndex < records.size(); ++recordIndex) {
+      record = records[recordIndex];
+      for (fieldIterator = record.begin(); fieldIterator != record.end(); ++fieldIterator) {
+        field = fieldIterator->second;
         if (field.empty() || field.size() > maxTextLength) {
           isValid = false;
         } else if (field.front() == ' ' || field.back() == ' ') {
           isValid = false;
         }
 
-        for (size_t symbolIndex = 0; symbolIndex < field.size() && isValid; ++symbolIndex) {
-          if (static_cast<unsigned char>(field[symbolIndex]) > maxAsciiCode) {
+        for (size_t symbolIndex = 0; symbolIndex < field.size(); ++symbolIndex) {
+          symbol = field[symbolIndex];
+          if (symbol > maxAsciiCode) {
             isValid = false;
           }
         }
@@ -199,10 +199,12 @@ int main() {
     for (size_t recordIndex = 0; recordIndex < records.size(); ++recordIndex) {
       email = records[recordIndex].at("email");
       atSignCount = 0;
+      atSignPosition = 0;
       hasSpace = false;
       for (size_t symbolIndex = 0; symbolIndex < email.size(); ++symbolIndex) {
         if (email[symbolIndex] == '@') {
           ++atSignCount;
+          atSignPosition = symbolIndex;
         }
 
         if (email[symbolIndex] == ' ') {
@@ -210,14 +212,9 @@ int main() {
         }
       }
 
-      // The position matters only when there is exactly one '@'
-      atSignPosition = email.find('@');
       isEmailValid = atSignCount == 1 && !hasSpace;
-      if (isEmailValid) {
-        isEmailValid = atSignPosition > 0 && atSignPosition + 1 < email.size();
-      }
-
-      if (!isEmailValid) {
+      hasTextAroundAtSign = atSignPosition > 0 && atSignPosition < email.size() - 1;
+      if (!isEmailValid || !hasTextAroundAtSign) {
         result.push_back(records[recordIndex].at("name"));
       }
     }
