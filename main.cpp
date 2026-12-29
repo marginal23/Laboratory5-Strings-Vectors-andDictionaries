@@ -15,24 +15,25 @@
 using namespace std;
 
 int main() {
-  // Limits from the general rules of the variants
-  const int maxCount = 100;
-  const int maxAbsValue = 1000;
-  const size_t maxTextLength = 200;
-  const int maxAsciiCode = 127;
+  constexpr int maxCount = 100;
+  constexpr int maxAbsValue = 1000;
+  constexpr size_t maxTextLength = 200;
+  constexpr int maxAsciiCode = 127;
 
   string partLetter;
+
+  cout << "Enter the part letter (A, B, C, D): ";
   if (!getline(cin, partLetter)) {
     cout << "INVALID\n";
     return 1;
   }
 
   if (partLetter == "A") {
-    // Part A: convert Latin letters to lower case
     string text;
     string result;
     unsigned char symbol;
 
+    cout << "Enter the text: ";
     if (!getline(cin, text) || text.size() > maxTextLength) {
       cout << "INVALID\n";
       return 1;
@@ -46,10 +47,9 @@ int main() {
       }
     }
 
-    // The answer is built in a new string, the source text stays the same
     for (size_t symbolIndex = 0; symbolIndex < text.size(); ++symbolIndex) {
       symbol = text[symbolIndex];
-      result += (char)tolower(symbol);
+      result += tolower(symbol);
     }
 
     if (result.empty()) {
@@ -58,17 +58,18 @@ int main() {
       cout << result << "\n";
     }
   } else if (partLetter == "B") {
-    // Part B: print the elements in reverse order
     int count;
     int value;
     vector<int> values;
     vector<int> reversedValues;
 
+    cout << "Enter the number of elements: ";
     if (!(cin >> count) || count < 0 || count > maxCount) {
       cout << "INVALID\n";
       return 1;
     }
 
+    cout << "Enter the elements: ";
     for (int valueIndex = 0; valueIndex < count; ++valueIndex) {
       if (!(cin >> value) || value < -maxAbsValue || value > maxAbsValue) {
         cout << "INVALID\n";
@@ -96,7 +97,6 @@ int main() {
       cout << "\n";
     }
   } else if (partLetter == "C") {
-    // Part C: add the increment to the value of the key
     int count;
     string key;
     int value;
@@ -105,21 +105,23 @@ int main() {
     map<string, int> values;
     map<string, int>::iterator valueIterator;
 
+    cout << "Enter the number of pairs: ";
     if (!(cin >> count) || count < 0 || count > maxCount) {
       cout << "INVALID\n";
       return 1;
     }
 
+    cout << "Enter the pairs (key value): ";
     for (int pairIndex = 0; pairIndex < count; ++pairIndex) {
       if (!(cin >> key >> value) || value < -maxAbsValue || value > maxAbsValue) {
         cout << "INVALID\n";
         return 1;
       }
 
-      // A repeated key keeps the last value
       values[key] = value;
     }
 
+    cout << "Enter the key and the increment: ";
     if (!(cin >> queryKey >> increment)) {
       cout << "INVALID\n";
       return 1;
@@ -130,15 +132,12 @@ int main() {
       return 1;
     }
 
-    // Operator [] adds a missing key with the value 0
     values[queryKey] += increment;
 
-    // A map has no indexes, so it is walked with an iterator in key order
     for (valueIterator = values.begin(); valueIterator != values.end(); ++valueIterator) {
       cout << valueIterator->first << " " << valueIterator->second << "\n";
     }
   } else if (partLetter == "D") {
-    // Part D: names of the owners of broken addresses
     int count;
     string name;
     string email;
@@ -150,27 +149,29 @@ int main() {
     vector<string> result;
     bool isValid;
     bool hasSpace;
-    bool isEmailValid;
+    bool hasSingleAtSign;
     bool hasTextAroundAtSign;
     int atSignCount;
     size_t atSignPosition;
 
+    cout << "Enter the number of records: ";
     if (!(cin >> count) || count < 0 || count > maxCount) {
       cout << "INVALID\n";
       return 1;
     }
 
     cin.ignore(numeric_limits<streamsize>::max(), '\n');
+
+    cout << "Enter the name and the email of each record on separate lines:\n";
     for (int recordIndex = 0; recordIndex < count; ++recordIndex) {
       if (!getline(cin, name) || !getline(cin, email)) {
         cout << "INVALID\n";
         return 1;
       }
 
-      records.push_back({{"name", name}, {"email", email}});
+      records.push_back({ { "name", name }, { "email", email } });
     }
 
-    // All fields are checked before any name is printed
     isValid = true;
     for (size_t recordIndex = 0; recordIndex < records.size(); ++recordIndex) {
       record = records[recordIndex];
@@ -212,9 +213,9 @@ int main() {
         }
       }
 
-      isEmailValid = atSignCount == 1 && !hasSpace;
+      hasSingleAtSign = atSignCount == 1;
       hasTextAroundAtSign = atSignPosition > 0 && atSignPosition < email.size() - 1;
-      if (!isEmailValid || !hasTextAroundAtSign) {
+      if (!hasSingleAtSign || !hasTextAroundAtSign || hasSpace) {
         result.push_back(records[recordIndex].at("name"));
       }
     }
