@@ -1,10 +1,3 @@
-/***************************************
-* Автор:   Сатин Владимир              *
-* Группа:  ПИ-261                      *
-* Задание: Строки, векторы и словари   *
-* Вариант: 10                          *
-***************************************/
-
 #include <cctype>
 #include <iostream>
 #include <map>
@@ -118,7 +111,6 @@ int main() {
       }
     }
 
-    // A missing key is created with 0
     dictionary[queryKey] = dictionary[queryKey] + increment;
 
     for (const auto& entry : dictionary) {
@@ -139,7 +131,6 @@ int main() {
       cout << "INVALID" << endl;
       return 1;
     }
-    // Skip the end of the line with the number
     getline(cin, name);
     for (int recordIndex = 0; recordIndex < recordCount; ++recordIndex) {
       if (!getline(cin, name) || !getline(cin, email)) {
@@ -151,7 +142,6 @@ int main() {
       recordList.push_back(record);
     }
 
-    // All records are checked before processing, so there is no partial result
     for (size_t recordIndex = 0; recordIndex < recordList.size(); ++recordIndex) {
       name = recordList[recordIndex]["name"];
       email = recordList[recordIndex]["email"];
